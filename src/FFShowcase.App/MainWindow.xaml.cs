@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using FFShowcase.App.Capture;
 using FFShowcase.App.Diagnostics;
 using FFShowcase.App.Overlay;
 using FFShowcase.App.WindowTracking;
@@ -20,6 +21,7 @@ public partial class MainWindow : Window
     private WindowTrackState _lastLoggedState = WindowTrackState.Detached;
     private uint _lastLoggedDpi;
     private IntPtr _lastLoggedHandle;
+    private bool _captureInProgress;
 
     public MainWindow()
     {
@@ -30,7 +32,7 @@ public partial class MainWindow : Window
         _overlayWindow = new OverlayWindow();
         _overlayWindow.CaptureRequested += OverlayWindow_CaptureRequested;
 
-        _logger.Info("App started (Milestone 4 — Floating Overlay).");
+        _logger.Info("App started (Milestone 5 — Capture spike).");
         RefreshWindows();
     }
 
@@ -115,14 +117,44 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OverlayWindow_CaptureRequested()
+    private async void OverlayWindow_CaptureRequested()
     {
-        string targetInfo = _confirmedTarget is null
-            ? "(no target)"
-            : $"{_confirmedTarget.Title} ({_confirmedTarget.HandleHex})";
-        StatusTextBlock.Text =
-            $"Overlay capture button clicked for {targetInfo}. Capture spike is next (Milestone 5).";
-        _logger.Info($"OVERLAY CAPTURE CLICKED: Target={targetInfo}");
+        if (_captureInProgress)
+        {
+            return;
+        }
+
+        if (_tracker.CurrentSnapshot is not { State: WindowTrackState.Tracking } snapshot)
+        {
+            StatusTextBlock.Text = "Capture skipped: no tracked BlueStacks window (confirm a target first).";
+            _logger.Info("CAPTURE SKIPPED: target not in Tracking state.");
+            return;
+        }
+
+        _captureInProgress = true;
+        try
+        {
+            StatusTextBlock.Text = "Capturing...";
+            CaptureResult result = await WindowCaptureService.CaptureWindowAsync(snapshot.Handle);
+
+            string context = $"HWND={snapshot.HandleHex} DPI={snapshot.Dpi} " +
+                             $"WindowPx={snapshot.WindowBoundsPhysical.FormatBounds()} " +
+                             $"ClientPx={snapshot.ClientBoundsScreenPhysical.FormatBounds()}";
+            if (result.Success)
+            {
+                StatusTextBlock.Text = $"{result.Message}: {result.FilePath}";
+                _logger.Info($"CAPTURE OK: {result.Width}x{result.Height} Blank={result.LooksBlank} File={result.FilePath} {context}");
+            }
+            else
+            {
+                StatusTextBlock.Text = $"Capture failed: {result.Message}";
+                _logger.Error($"CAPTURE FAILED: {result.Message} {context}");
+            }
+        }
+        finally
+        {
+            _captureInProgress = false;
+        }
     }
 
     private void Tracker_StateChanged(WindowTrackingSnapshot snapshot)
