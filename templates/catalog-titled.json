@@ -1,0 +1,15 @@
+{
+  "$schema": "./template.schema.json",
+  "id": "catalog-titled",
+  "name": "Titled Catalog",
+  "canvas": { "width": 1568, "height": "auto", "padding": 20, "sectionGap": 20, "background": "#0d0b1f" },
+  "frame": { "color": "#f2b705", "width": 2, "radius": 0 },
+  "categoryBadges": true,
+  "footer": { "visible": true, "showDate": true },
+  "overflow": "grow",
+  "sections": [
+    { "type": "profile", "title": { "text": "THÔNG TIN NICK" } },
+    { "type": "grid", "title": { "text": "ĐỒ NỔI BẬT", "showCount": true }, "columns": 13, "tileAspect": 0.77, "gap": 6 },
+    { "type": "weapons", "title": { "text": "KHO SÚNG", "showCount": true }, "columns": 6, "tileAspect": 2.5, "gap": 8 }
+  ]
+}

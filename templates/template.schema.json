@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ffshowcase/template.schema.json",
+  "title": "FF Showcase poster template",
+  "description": "Stacked-section poster layout. Fixed width, height grows with content unless canvas.height is a number. Shop name, price and footer text are poster data entered by the user, never stored here.",
+  "type": "object",
+  "required": ["id", "name", "canvas", "sections"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "name": { "type": "string" },
+    "canvas": {
+      "type": "object",
+      "required": ["width"],
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "integer", "minimum": 480 },
+        "height": { "oneOf": [{ "const": "auto" }, { "type": "integer", "minimum": 480 }], "default": "auto" },
+        "padding": { "type": "integer", "minimum": 0, "default": 20 },
+        "sectionGap": { "type": "integer", "minimum": 0, "default": 16 },
+        "background": { "type": "string", "description": "CSS hex color", "pattern": "^#[0-9a-fA-F]{6}$" }
+      }
+    },
+    "frame": {
+      "description": "Border drawn by the app around every tile. Uniform for now; per-rarity colors are a later extension.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "default": "#f2b705" },
+        "width": { "type": "integer", "minimum": 0, "default": 2 },
+        "radius": { "type": "integer", "minimum": 0, "default": 0 }
+      }
+    },
+    "categoryBadges": {
+      "description": "Small label (BO DO, TOC, AO...) drawn on the first tile of each category group.",
+      "type": "boolean",
+      "default": true
+    },
+    "footer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "visible": { "type": "boolean", "default": false },
+        "showDate": { "type": "boolean", "default": false }
+      }
+    },
+    "overflow": {
+      "description": "plus-n: show '+N' on the last tile. grow: add rows. Applies when a section has maxRows.",
+      "enum": ["plus-n", "grow"],
+      "default": "grow"
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/section" }
+    }
+  },
+  "$defs": {
+    "section": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "profile: small tiles + profile screenshot. hero: lobby shots, one per outfit. grid: wardrobe tiles. weapons: weapon tiles + optional side panels.",
+          "enum": ["profile", "hero", "grid", "weapons"]
+        },
+        "visible": { "type": "boolean", "default": true },
+        "hideIfEmpty": { "type": "boolean", "default": true },
+        "title": {
+          "type": "object",
+          "required": ["text"],
+          "additionalProperties": false,
+          "properties": {
+            "text": { "type": "string" },
+            "showCount": { "type": "boolean", "default": false }
+          }
+        },
+        "columns": { "type": "integer", "minimum": 1 },
+        "tileAspect": { "type": "number", "exclusiveMinimum": 0, "description": "width / height" },
+        "gap": { "type": "integer", "minimum": 0, "default": 4 },
+        "maxRows": { "type": "integer", "minimum": 1 },
+        "heroCount": {
+          "description": "hero only. Lobby shots to show (PRD capture supports 3-10).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "min": { "type": "integer", "minimum": 1 },
+            "max": { "type": "integer", "maximum": 10 }
+          }
+        },
+        "priceBadge": { "enum": ["none", "bottom-left", "bottom-right"], "default": "none", "description": "hero only. Price text is user-entered and shown as provided." },
+        "sidePanels": {
+          "description": "weapons/grid only. Raw crops of in-game UI columns (category list, rarity counters, count column) shown beside the tiles.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["source", "side"],
+            "additionalProperties": false,
+            "properties": {
+              "source": { "enum": ["categoryList", "rarityCounter", "countColumn", "maskColumn"] },
+              "side": { "enum": ["left", "right"] },
+              "width": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

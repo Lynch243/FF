@@ -1,0 +1,26 @@
+{
+  "$schema": "./template.schema.json",
+  "id": "vault-full",
+  "name": "Full Vault",
+  "canvas": { "width": 1440, "height": "auto", "padding": 18, "sectionGap": 14, "background": "#0d0b1f" },
+  "frame": { "color": "#f2b705", "width": 2, "radius": 0 },
+  "categoryBadges": true,
+  "footer": { "visible": false },
+  "overflow": "grow",
+  "sections": [
+    { "type": "profile" },
+    { "type": "hero", "heroCount": { "min": 3, "max": 10 }, "priceBadge": "bottom-left", "tileAspect": 0.5, "gap": 4 },
+    { "type": "grid", "columns": 15, "tileAspect": 0.77, "gap": 4 },
+    {
+      "type": "weapons",
+      "columns": 5,
+      "tileAspect": 2.4,
+      "gap": 4,
+      "sidePanels": [
+        { "source": "maskColumn", "side": "left" },
+        { "source": "categoryList", "side": "right" },
+        { "source": "countColumn", "side": "right" }
+      ]
+    }
+  ]
+}
