@@ -1,0 +1,17 @@
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+*.log
+TestResults/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local app captures / exports (if placed in repo during testing)
+captures/
+exports/
