@@ -1,0 +1,208 @@
+<Window x:Class="FFShowcase.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FF Showcase — Prototype 001 (Overlay)"
+        Width="1040"
+        Height="720"
+        MinWidth="760"
+        MinHeight="520"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="FF Showcase — Diagnostics, Tracking &amp; Overlay"
+                       FontSize="22"
+                       FontWeight="SemiBold" />
+            <TextBlock Margin="0,4,0,0"
+                       Text="Prototype 001 / Milestone 4: Floating transparent overlay button aligned with the target BlueStacks client area."
+                       FontSize="12"
+                       Foreground="#555555" />
+        </StackPanel>
+
+        <!-- Toolbar -->
+        <DockPanel Grid.Row="1" Margin="0,0,0,10" LastChildFill="False">
+            <Button x:Name="RefreshButton"
+                    Content="Refresh Windows"
+                    Padding="12,5"
+                    Margin="0,0,10,0"
+                    Click="RefreshButton_Click" />
+            <CheckBox x:Name="ShowAllCheckBox"
+                      Content="Show all visible top-level windows"
+                      VerticalAlignment="Center"
+                      Margin="0,0,14,0"
+                      Checked="ShowAllCheckBox_Changed"
+                      Unchecked="ShowAllCheckBox_Changed" />
+            <Button x:Name="OpenLogsButton"
+                    DockPanel.Dock="Right"
+                    Content="Open Log Folder"
+                    Padding="12,5"
+                    Click="OpenLogsButton_Click" />
+            <Button x:Name="LogSnapshotButton"
+                    DockPanel.Dock="Right"
+                    Content="Log Snapshot"
+                    Padding="12,5"
+                    Margin="0,0,8,0"
+                    Click="LogSnapshotButton_Click" />
+        </DockPanel>
+
+        <!-- Candidate table -->
+        <DataGrid x:Name="WindowsDataGrid"
+                  Grid.Row="2"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  CanUserResizeRows="False"
+                  GridLinesVisibility="Horizontal"
+                  HeadersVisibility="Column"
+                  AlternatingRowBackground="#F8FAFC"
+                  SelectionChanged="WindowsDataGrid_SelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Match" Binding="{Binding MatchLabel}" Width="78" />
+                <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="210" />
+                <DataGridTextColumn Header="Process" Binding="{Binding ProcessName}" Width="120" />
+                <DataGridTextColumn Header="PID" Binding="{Binding ProcessId}" Width="66" />
+                <DataGridTextColumn Header="Class Name" Binding="{Binding ClassName}" Width="150" />
+                <DataGridTextColumn Header="HWND" Binding="{Binding HandleHex}" Width="92" />
+                <DataGridTextColumn Header="Min" Binding="{Binding IsMinimized}" Width="48" />
+                <DataGridTextColumn Header="Owner" Binding="{Binding OwnerHandleHex}" Width="84" />
+                <DataGridTextColumn Header="Client Rect (Screen px)" Binding="{Binding ClientBoundsScreen}" Width="155" />
+                <DataGridTextColumn Header="Window Rect (px)" Binding="{Binding WindowBounds}" Width="155" />
+                <DataGridTextColumn Header="Reason" Binding="{Binding MatchReason}" Width="160" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Selected / confirmed target panel -->
+        <Border Grid.Row="3"
+                Margin="0,12,0,10"
+                Padding="12"
+                Background="#F5F7FA"
+                BorderBrush="#D9E0E8"
+                BorderThickness="1"
+                CornerRadius="6">
+            <DockPanel LastChildFill="True">
+                <Button x:Name="ConfirmTargetButton"
+                        DockPanel.Dock="Right"
+                        Content="Confirm Target"
+                        Padding="14,6"
+                        Margin="12,0,0,0"
+                        VerticalAlignment="Center"
+                        IsEnabled="False"
+                        Click="ConfirmTargetButton_Click" />
+                <StackPanel>
+                    <TextBlock x:Name="SelectedSummaryText"
+                               FontSize="12.5"
+                               FontWeight="SemiBold"
+                               Text="Selected window: (none)" />
+                    <TextBlock x:Name="ConfirmedTargetText"
+                               Margin="0,4,0,0"
+                               FontSize="12"
+                               Foreground="#1F5F3A"
+                               Text="Confirmed target: (none)" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Live tracking panel (Milestone 3) -->
+        <Border Grid.Row="4"
+                Margin="0,0,0,10"
+                Padding="12"
+                Background="#FFFFFF"
+                BorderBrush="#CBD5E1"
+                BorderThickness="1"
+                CornerRadius="6">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Right"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Margin="12,0,0,0">
+                    <CheckBox x:Name="ShowOverlayCheckBox"
+                              Content="Show Overlay"
+                              IsChecked="True"
+                              VerticalAlignment="Center"
+                              Margin="0,0,12,0"
+                              Checked="ShowOverlayCheckBox_Changed"
+                              Unchecked="ShowOverlayCheckBox_Changed" />
+                    <Button x:Name="StopTrackingButton"
+                            Content="Stop Tracking"
+                            Padding="12,5"
+                            IsEnabled="False"
+                            Click="StopTrackingButton_Click" />
+                </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock x:Name="TrackingStateText"
+                               Grid.Row="0"
+                               Grid.Column="0"
+                               FontSize="12.5"
+                               FontWeight="SemiBold"
+                               Text="Tracking state: Detached" />
+                    <TextBlock x:Name="TrackingDpiText"
+                               Grid.Row="0"
+                               Grid.Column="1"
+                               FontSize="12"
+                               Foreground="#334155"
+                               Text="DPI / Scale: -" />
+
+                    <TextBlock x:Name="TrackingClientPxText"
+                               Grid.Row="1"
+                               Grid.Column="0"
+                               Margin="0,4,0,0"
+                               FontSize="12"
+                               Foreground="#334155"
+                               Text="Client Rect (physical px): -" />
+                    <TextBlock x:Name="TrackingClientDipText"
+                               Grid.Row="1"
+                               Grid.Column="1"
+                               Margin="0,4,0,0"
+                               FontSize="12"
+                               Foreground="#334155"
+                               Text="Client Rect (WPF DIPs): -" />
+
+                    <TextBlock x:Name="TrackingWindowPxText"
+                               Grid.Row="2"
+                               Grid.Column="0"
+                               Margin="0,4,0,0"
+                               FontSize="11.5"
+                               Foreground="#64748B"
+                               Text="Window Rect (physical px): -" />
+                    <TextBlock x:Name="TrackingMetaText"
+                               Grid.Row="2"
+                               Grid.Column="1"
+                               Margin="0,4,0,0"
+                               FontSize="11.5"
+                               Foreground="#64748B"
+                               Text="Foreground: - | Updated: -" />
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <!-- Status bar -->
+        <TextBlock x:Name="StatusTextBlock"
+                   Grid.Row="5"
+                   FontSize="11.5"
+                   Foreground="#666666"
+                   TextWrapping="Wrap"
+                   Text="Ready." />
+    </Grid>
+</Window>
